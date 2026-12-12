@@ -4,13 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="1c8526f6-01ff-4621-9522-5d3adf100661" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/PythonProject_PRO_OOP.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="1c8526f6-01ff-4621-9522-5d3adf100661" name="Changes" comment="Новое сообщение 1" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -33,7 +27,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "settings.editor.selected.configurable": "com.intellij.pycharm.community.ide.impl.configuration.PythonContentEntriesConfigurable"
+    "settings.editor.selected.configurable": "org.jetbrains.plugins.github.ui.GithubSettingsConfigurable"
   }
 }]]></component>
   <component name="SharedIndexes">
@@ -51,6 +45,31 @@
       <option name="presentableId" value="Default" />
       <updated>1796993668097</updated>
     </task>
+    <task id="LOCAL-00001" summary="Новое сообщение">
+      <option name="closed" value="true" />
+      <created>1796998223247</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1796998223247</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Новое сообщение 1">
+      <option name="closed" value="true" />
+      <created>1796999352552</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1796999352552</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Новое сообщение 1">
+      <option name="closed" value="true" />
+      <created>1797001506745</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1797001506746</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -63,5 +82,10 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Новое сообщение" />
+    <MESSAGE value="Новое сообщение 1" />
+    <option name="LAST_COMMIT_MESSAGE" value="Новое сообщение 1" />
   </component>
 </project>
