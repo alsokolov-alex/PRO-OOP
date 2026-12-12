@@ -1,7 +1,8 @@
+from typing import Any, Dict, List
+
 import pytest
 
 from src.processing import filter_by_state, sort_by_date
-from typing import Any, Dict, List
 
 
 @pytest.fixture
@@ -120,3 +121,14 @@ def test_stable_sort() -> None:
     ]
     result = sort_by_date(records, descending=True)
     assert [tx["id"] for tx in result] == [1, 2, 3]
+
+
+def test_sort_by_date_ascending() -> None:
+    data = [
+        {"date": "2024-03-11T12:00:00"},
+        {"date": "2024-01-01T00:00:00"},
+    ]
+    assert sort_by_date(data, descending=False) == [
+        {"date": "2024-01-01T00:00:00"},
+        {"date": "2024-03-11T12:00:00"},
+    ]

@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from pytest_mock import MockerFixture
 
-from src.utils import get_transactions_from_csv, get_transactions_from_excel, get_transactions_from_json
+from src.utils import get_transactions_from_csv, get_transactions_from_excel, get_transactions_from_json, mask_number
 
 
 class TestGetTransactionsFromJson:
@@ -115,3 +115,23 @@ class TestGetTransactionsFromExcel:
         result = get_transactions_from_excel("fake/path.xlsx")
 
         assert len(result) == 1
+
+
+def test_mask_card() -> None:
+    assert mask_number("Visa 0773092093872450") == "Visa 0773 09** **** 2450"
+
+
+def test_mask_account() -> None:
+    assert mask_number("Счет 41878599375303475996") == "Счет **5996"
+
+
+def test_mask_empty() -> None:
+    assert mask_number("") == ""
+
+
+def test_no_digits_returns_original() -> None:
+    assert mask_number("без номера") == "без номера"
+
+
+def test_short_digits_treated_as_account() -> None:
+    assert mask_number("12345678") == "Счет **5678"
