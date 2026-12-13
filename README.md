@@ -62,6 +62,28 @@ poetry run mypy .
 poetry add --group dev pytest-cov
 poetry run pytest --cov=src --cov-report=html
 
+(pythonproject-pro-oop-py3.11) PS F:\PythonProject_PRO_OOP> pytest --cov=src        
+=============================== test session starts ===============================
+platform win32 -- Python 3.11.6, pytest-9.2.0, pluggy-1.7.0
+rootdir: F:\PythonProject_PRO_OOP
+configfile: pyproject.toml
+plugins: platformdirs-4.14.10, cov-7.1.0, mock-3.17.0
+collected 8 items                                                                  
+
+tests\test_main.py ........                                                  [100%] 
+
+================================= tests coverage ================================== 
+_________________ coverage: platform win32, python 3.11.6-final-0 _________________ 
+
+Name              Stmts   Miss  Cover
+-------------------------------------
+src\__init__.py       0      0   100%
+src\main.py          29      0   100%
+-------------------------------------
+TOTAL                29      0   100%
+================================ 8 passed in 0.39s ================================ 
+(pythonproject-pro-oop-py3.11) PS F:\PythonProject_PRO_OOP> 
+
 ### Пример запуска кода
 
 poetry run python src/main.py
