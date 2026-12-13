@@ -53,6 +53,7 @@ coverage.xml
 cover/
 logs
 tests/logs
+.idea
 
 # Translations
 *.mo
