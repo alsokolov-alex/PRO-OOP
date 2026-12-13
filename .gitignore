@@ -51,6 +51,8 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 cover/
+logs
+tests/logs
 
 # Translations
 *.mo
