@@ -1,0 +1,12 @@
+2026-12-12 11:50:32,691 - utils - DEBUG - Попытка чтения файла: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_reads_valid_file0\operations.json
+2026-12-12 11:50:32,691 - utils - INFO - Прочитано 2 транзакций из файла C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_reads_valid_file0\operations.json
+2026-12-12 11:50:32,698 - utils - DEBUG - Попытка чтения файла: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_missing_file_returns_empt0\no_such.json
+2026-12-12 11:50:32,699 - utils - ERROR - Файл не найден: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_missing_file_returns_empt0\no_such.json
+2026-12-12 11:50:32,709 - utils - DEBUG - Попытка чтения файла: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_broken_json_returns_empty0\broken.json
+2026-12-12 11:50:32,709 - utils - ERROR - Некорректный JSON в файле: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_broken_json_returns_empty0\broken.json
+2026-12-12 11:50:32,720 - utils - DEBUG - Попытка чтения файла: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_json_not_list_returns_emp0\not_list.json
+2026-12-12 11:50:32,721 - utils - ERROR - Содержимое файла C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_json_not_list_returns_emp0\not_list.json не является списком
+2026-12-12 11:50:32,736 - utils - DEBUG - Попытка чтения файла: fake/path.json
+2026-12-12 11:50:32,739 - utils - INFO - Прочитано 2 транзакций из файла fake/path.json
+2026-12-12 11:50:32,762 - utils - ERROR - Файл не найден: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_missing_file_returns_empt1\no_such.csv
+2026-12-12 11:50:33,223 - utils - ERROR - Файл не найден: C:\Users\user\AppData\Local\Temp\pytest-of-Aleksandr_Sergeevich\pytest-21\test_missing_file_returns_empt2\no_such.xlsx
