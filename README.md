@@ -62,6 +62,12 @@ poetry run mypy .
 poetry add --group dev pytest-cov
 poetry run pytest --cov=src --cov-report=html
 
+
+File	 	statements	missing	excluded	 	coverage
+src\main.py	 	56	0	0	 	100%
+Total 	  	56	0	0	   	100%
+coverage.py v7.18.0, created at 2026-12-13 21:44 +0300
+
 ### Пример запуска кода
 
 poetry run python src/main.py
