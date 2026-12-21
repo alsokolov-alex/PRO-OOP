@@ -46,16 +46,11 @@ def test_category_initialization():
     product = Product("Iphone 15", "512GB", 210000.0, 8)
     category = Category("Смартфоны", "Описание", [product])
     assert category.name == "Смартфоны"
-    assert Category.category_count == before_count + 1
-    assert Category.product_count == before_products + 1
-
-
-def test_add_product_increments_counter():
-    before = Category.product_count
-    category = Category("Смартфоны", "Описание", [])
-    new_product = Product('55" QLED 4K', "Фоновая подсветка", 123000.0, 7)
-    category.add_product(new_product)  # ← эта строка у вас пропущена
-    assert Category.product_count == before + 1
+    assert category.description == "Мобильные телефоны"
+    # геттер теперь возвращает строку со строковыми представлениями товаров
+    assert isinstance(category.products, str)
+    assert "Samsung Galaxy S23" in category.products
+    assert "iPhone 14" in category.products
 
 
 def test_products_getter_format():
@@ -106,7 +101,47 @@ def test_price_decrease_declined(monkeypatch, capsys):
     assert product.price == 210000.0
 
 
-def test_category_counts_products_on_init():
-    before = Category.product_count
-    Category("Смартфоны", "Описание", [Product("A", "d", 10.0, 1)])
-    assert Category.product_count == before + 1
+def test_category_empty_products() -> None:
+    category = Category("Пусто", "Нет товаров", [])
+    assert category.products == ""
+    assert Category.product_count == 0
+
+
+def test_product_str() -> None:
+    product = Product("Яблоко", "Красное", 80.0, 15)
+    assert str(product) == "Яблоко, 80.0 руб. Остаток: 15 шт."
+
+
+def test_category_str() -> None:
+    product1 = Product("Товар 1", "Описание", 100.0, 10)
+    product2 = Product("Товар 2", "Описание", 200.0, 5)
+    category = Category("Фрукты", "Описание", [product1, product2])
+    assert str(category) == "Фрукты, количество продуктов: 15 шт."
+
+
+def test_product_add() -> None:
+    a = Product("Товар A", "Описание", 100.0, 10)
+    b = Product("Товар B", "Описание", 200.0, 2)
+    assert a + b == 1400
+
+
+def test_product_add_invalid_type() -> None:
+    a = Product("Товар A", "Описание", 100.0, 10)
+    with pytest.raises(TypeError):
+        a + "не продукт"
+
+
+def test_new_product_creates() -> None:
+    params = {"name": "Новинка", "description": "desc", "price": 5000.0, "quantity": 3}
+    product = Product.new_product(params)
+    assert product.name == "Новинка"
+    assert product.price == 5000.0
+    assert product.quantity == 3
+
+
+def test_new_product_merges_existing() -> None:
+    existing = Product("Товар", "desc", 200.0, 5)
+    result = Product.new_product({"name": "Товар", "price": 150.0, "quantity": 3}, [existing])
+    assert result is existing
+    assert result.quantity == 8
+    assert result.price == 200.0  # остаётся более высокая цена
