@@ -53,7 +53,7 @@ coverage.xml
 cover/
 data
 logs
-
+/logs
 # Translations
 *.mo
 *.pot

@@ -30,13 +30,13 @@
 
 ###  PythonProject_OOP/
 
-##### ├── pyproject.toml # зависимости и настройки Poetry + pytest
-##### ├── .gitignore # исключения (venv, cache, coverage, pycache)
+##### ├── pyproject.toml
+##### ├── .gitignore
 ##### ├── README.md
 ##### ├── src/
-##### │ └── main.py # классы Product и Category
+##### │ └── main.py
 ##### └── tests/
-##### └── test_main.py # тесты на инициализацию и счётчики
+#####   └── test_main.py
 
 ## Установка и запуск
 
@@ -61,6 +61,11 @@ poetry run mypy .
 poetry add --group dev pytest-cov
 poetry run pytest --cov=src --cov-report=html
 
+File	 	statements	missing	excluded	 	coverage
+src\__init__.py	 	0	0	0	 	100%
+src\main.py	 	77	21	14	 	73%
+Total	 	77	21	14	 	73%
+coverage.py v7.18.0, created at 2026-12-26 22:54 +0300
 
 ### Пример запуска кода
 

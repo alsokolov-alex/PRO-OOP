@@ -174,6 +174,6 @@ if __name__ == "__main__":
     category = Category("Электроника", "Техника")
     category.add_product(smartphone_1)  # ок
     try:
-        category.add_product("не продукт")
+        category.add_product("не продукт")  # type: ignore[arg-type]
     except TypeError as e:
         print(f"Ошибка: {e}")
