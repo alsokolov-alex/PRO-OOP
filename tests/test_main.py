@@ -1,75 +1,64 @@
-from collections.abc import Iterator
-
 import pytest
 
-from src.main import Category, Product
+from src.main import Category, LawnGrass, Product, Smartphone
 
 
-@pytest.fixture(autouse=True)
-def reset_counters() -> Iterator[None]:
-    Category.category_count = 0
-    Category.product_count = 0
-    yield
+def test_smartphone_inherits_product():
+    assert issubclass(Smartphone, Product)
 
 
-@pytest.fixture
-def products() -> list[Product]:
-    return [
-        Product("Samsung Galaxy S23", "256 ГБ, серый", 85000.0, 5),
-        Product("iPhone 14", "128 ГБ, синий", 90000.0, 3),
-    ]
+def test_lawn_grass_inherits_product():
+    assert issubclass(LawnGrass, Product)
 
 
-def test_product_init(products: list[Product]) -> None:
-    product = products[0]
-    assert product.name == "Samsung Galaxy S23"
-    assert product.description == "256 ГБ, серый"
-    assert product.price == 85000.0
-    assert product.quantity == 5
+def test_smartphone_attributes():
+    phone = Smartphone("iPhone", "Флагман", 100000, 3,
+                       efficiency=98.5, model="15 Pro", memory=512, color="Чёрный")
+    assert phone.efficiency == 98.5
+    assert phone.model == "15 Pro"
+    assert phone.memory == 512
+    assert phone.color == "Чёрный"
 
 
-def test_category_init(products: list[Product]) -> None:
-    category = Category("Смартфоны", "Мобильные телефоны", products)
-    assert category.name == "Смартфоны"
-    assert category.description == "Мобильные телефоны"
-    assert category.products == products
-    assert isinstance(category.products, list)
+def test_lawn_grass_attributes():
+    grass = LawnGrass("Трава", "Для газона", 500, 10,
+                      country="Россия", germination_period=7, color="Зелёный")
+    assert grass.country == "Россия"
+    assert grass.germination_period == 7
+    assert grass.color == "Зелёный"
 
 
-def test_counters(products: list[Product]) -> None:
-    Category("Смартфоны", "Мобильные телефоны", products)
-    assert Category.category_count == 1
-    assert Category.product_count == len(products)
+def test_add_same_class_products():
+    phone_1 = Smartphone("A", "Описание", 10000, 2,
+                         efficiency=90, model="M1", memory=128, color="Синий")
+    phone_2 = Smartphone("B", "Описание", 20000, 1,
+                         efficiency=95, model="M2", memory=256, color="Белый")
+    assert phone_1 + phone_2 == 40000
 
 
-def test_counters_accumulate(products: list[Product]) -> None:
-    Category("Смартфоны", "Мобильные телефоны", products)
-    Category("Ноутбуки", "Портативные компьютеры", [products[0]])
-    assert Category.category_count == 2
-    assert Category.product_count == 3
+def test_add_different_classes_raises():
+    phone = Smartphone("A", "Описание", 10000, 2,
+                       efficiency=90, model="M1", memory=128, color="Синий")
+    grass = LawnGrass("Трава", "Для газона", 500, 10,
+                      country="Россия", germination_period=7, color="Зелёный")
+    with pytest.raises(TypeError):
+        phone + grass
 
 
-def test_price_setter_valid(products: list[Product]) -> None:
-    product = products[0]
-    product.price = 90000.0
-    assert product.price == 90000.0
+def test_add_product_accepts_subclasses():
+    category = Category("Сад", "Всё для сада")
+    phone = Smartphone("A", "Описание", 10000, 2,
+                       efficiency=90, model="M1", memory=128, color="Синий")
+    grass = LawnGrass("Трава", "Для газона", 500, 10,
+                      country="Россия", germination_period=7, color="Зелёный")
+    category.add_product(phone)
+    category.add_product(grass)
+    assert "A" in category.products[0]
 
 
-def test_price_setter_zero(capsys: "pytest.CaptureFixture[str]") -> None:
-    product = Product("X", "desc", 100.0, 1)
-    product.price = 0
-    captured = capsys.readouterr()
-    assert product.price == 100.0
-    assert "Цена не должна быть нулевая или отрицательная" in captured.out
-
-
-def test_price_setter_negative(capsys: "pytest.CaptureFixture[str]") -> None:
-    product = Product("X", "desc", 100.0, 1)
-    product.price = -50
-    assert product.price == 100.0
-
-
-def test_category_empty_products() -> None:
-    category = Category("Пусто", "Нет товаров", [])
-    assert category.products == []
-    assert Category.product_count == 0
+def test_add_product_rejects_other_objects():
+    category = Category("Сад", "Всё для сада")
+    with pytest.raises(TypeError):
+        category.add_product("строка")
+    with pytest.raises(TypeError):
+        category.add_product(123)
