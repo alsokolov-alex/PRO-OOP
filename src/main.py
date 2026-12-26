@@ -11,15 +11,16 @@ class Product:
     def __init__(self, name: str, description: str, price: float, quantity: int) -> None:
         self.name = name
         self.description = description
-        self.__price = price  # Изменение приватности
+        self.__price = price  # изменение приватности
         self.quantity = quantity
 
     def __str__(self) -> str:
         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
 
     def __add__(self, other: "Product") -> float:
-        if not isinstance(other, Product):
-            raise TypeError("Складывать можно только объекты класса Product")
+        """Складывать можно только товары одного и того же класса."""
+        if type(other) is not type(self):
+            raise TypeError("Складывать можно только товары одного класса")
         return self.price * self.quantity + other.price * other.quantity
 
     @classmethod
@@ -44,20 +45,60 @@ class Product:
     @property
     def price(self) -> float:
         """Возвращает цену товара."""
-        return self.__price  # Изменение приватности
+        return self.__price
 
     @price.setter
     def price(self, new_price: float) -> None:
         if new_price <= 0:
             print("Цена не должна быть нулевая или отрицательная")
-        elif new_price < self.__price:  # Изменение приватности
+        elif new_price < self.__price:
             answer = input("Цена понижается. Подтвердите изменение (y/n): ").strip().lower()
             if answer == "y":
-                self.__price = new_price  # Изменение приватности
+                self.__price = new_price
             else:
                 print("Изменение цены отменено")
         else:
-            self.__price = new_price  # Изменение приватности
+            self.__price = new_price
+
+
+class Smartphone(Product):
+    """Класс смартфона — наследник Product."""
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: float,
+        model: str,
+        memory: int,
+        color: str,
+    ) -> None:
+        super().__init__(name, description, price, quantity)
+        self.efficiency = efficiency
+        self.model = model
+        self.memory = memory
+        self.color = color
+
+
+class LawnGrass(Product):
+    """Класс газонной травы — наследник Product."""
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: int,
+        color: str,
+    ) -> None:
+        super().__init__(name, description, price, quantity)
+        self.country = country
+        self.germination_period = germination_period
+        self.color = color
 
 
 class Category:
@@ -78,7 +119,14 @@ class Category:
         Category.product_count += len(self.__products)
 
     def add_product(self, product: Product) -> None:
-        """Добавляет товар в приватный список товаров категории."""
+        """Добавляет товар в приватный список товаров категории.
+
+        Товаром может быть только объект Product или его наследник.
+        """
+        if not isinstance(product, Product):
+            raise TypeError(
+                "Добавлять можно только объекты класса Product и его наследников"
+            )
         self.__products.append(product)
         Category.product_count += 1
 
@@ -92,25 +140,40 @@ class Category:
         return f"{self.name}, количество продуктов: {total_quantity} шт."
 
 
-if __name__ == '__main__':
-    product1 = Product("Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", 180000.0, 5)
-    product2 = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
-    product3 = Product("Xiaomi Redmi Note 11", "1024GB, Синий", 31000.0, 14)
-
-    print(str(product1))
-    print(str(product2))
-    print(str(product3))
-
-    category1 = Category(
-        "Смартфоны",
-        "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций для удобства жизни",
-        [product1, product2, product3]
+if __name__ == "__main__":
+    smartphone_1 = Smartphone(
+        "Samsung Galaxy C23 Ultra",
+        "256GB, Серый цвет, 200MP камера",
+        180000,
+        5,
+        efficiency=95.5,
+        model="C23 Ultra",
+        memory=256,
+        color="Серый",
+    )
+    grass_1 = LawnGrass(
+        "Газонная трава",
+        "Элитная трава для газона",
+        500.0,
+        20,
+        country="Россия",
+        germination_period=7,
+        color="Зелёный",
     )
 
-    print(str(category1))
+    # сумма одинаковых классов работает
+    print(smartphone_1 + smartphone_1)  # 360000
 
-    print(category1.products)
+    # сложение разных классов падает с TypeError
+    try:
+        smartphone_1 + grass_1
+    except TypeError as e:
+        print(f"Ошибка: {e}")
 
-    print(product1 + product2)
-    print(product1 + product3)
-    print(product2 + product3)
+    # добавление в категорию
+    category = Category("Электроника", "Техника")
+    category.add_product(smartphone_1)  # ок
+    try:
+        category.add_product("не продукт")  # type: ignore[arg-type]
+    except TypeError as e:
+        print(f"Ошибка: {e}")

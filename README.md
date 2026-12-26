@@ -1,8 +1,8 @@
 # ПРОЕКТ ООП
 
 Учебный проект для отработки ООП в Python на примере ядра интернет‑магазина.
-Реализованы базовые сущности `Product` и `Category`, счётчики классов,
-магические методы, тесты и CI‑ready структура проекта.
+В проект добавлены классы-наследники Smartphone и LawnGrass, ограничения на
+сложение товаров разных классов и добавление в категорию.
 
 ## Цель проекта
 
@@ -17,14 +17,15 @@
 
 ### Сущность `Product`
 
-- **Атрибуты**: `name` (str), `description` (str), приватный `price` (float), `quantity` (int).
-- **Инициализация**: через `__init__`.
-- **Магические методы**:
-  - `__str__`: возвращает строку вида `"Название, X руб. Остаток: X шт."`.
-  - `__add__`: складывает два объекта `Product`, возвращая сумму произведений цены на количество: `a + b = a.price * a.quantity + b.price * b.quantity`.
-- **Класс-метод**:
-  - `new_product(params, products_list)`: создаёт товар из словаря. Если товар с таким именем уже есть в переданном списке, обновляет его количество и оставляет максимальную цену.
-- **Инкапсуляция**: приватный атрибут `__price` с геттером и сеттером, который запрашивает подтверждение при понижении цены.
+- `Smartphone` (наследник `Product`):
+  - дополнительные атрибуты: `efficiency`, `model`, `memory`, `color`;
+- `LawnGrass` (наследник `Product`):
+  - дополнительные атрибуты: `country`, `germination_period`, `color`;
+- ограничения сложения: товары складываются только внутри одного класса,
+  при попытке сложить объекты разных классов выбрасывается `TypeError`
+  (проверка через `type()`);
+- `Category.add_product` принимает только объекты `Product` и его
+  наследников (проверка через `isinstance`), иначе — `TypeError`.
 
 ### Сущность `Category`
 
@@ -36,13 +37,13 @@
 
 ## Структура проекта
 
-##### ├── pyproject.toml # зависимости и настройки Poetry + pytest
-##### ├── .gitignore # исключения (venv, cache, coverage, pycache)
+##### ├── pyproject.toml
+##### ├── .gitignore
 ##### ├── README.md
 ##### ├── src/
-##### │ └── main.py # классы Product и Category
+##### │ └── main.py
 ##### └── tests/
-##### └── test_main.py # тесты на инициализацию и счётчики
+#####   └── test_main.py
 
 
 ## Установка и запуск
@@ -57,22 +58,39 @@ poetry install
 
 ### Запуск тестов
 
-### Проверка качества кода
-
-- poetry run flake8
-- poetry run black .
-- poetry run isort .
-- poetry run mypy .
+poetry run pytest -v
+poetry run flake8
+poetry run black --check .
+poetry run isort .
+poetry run mypy .
 
 ### Покрытие тестами
 
 poetry add --group dev pytest-cov
 poetry run pytest --cov=src --cov-report=html
 
-
 File	 	statements	missing	excluded	 	coverage
 src\__init__.py	 	0	0	0	 	100%
-src\main.py	 	62	6	13	 	90%
-Total	 	62	6	13	 	90%
-coverage.py v7.18.0, created at 2026-12-21 11:34 +0300
+src\main.py	 	77	21	14	 	73%
+Total	 	77	21	14	 	73%
+coverage.py v7.18.0, created at 2026-12-26 22:54 +0300
+
+### Пример запуска кода
+
+poetry run python src/main.py
+
+## Тесты
+
+- наследование: `Smartphone` и `LawnGrass` являются наследниками `Product`;
+- сложение товаров одного класса и `TypeError` для разных классов;
+- добавление продукта и его наследников в категорию;
+- отказ при добавлении постороннего объекта в категорию.
+
+### Реализованы тесты для:
+
+корректной инициализации объектов Product и Category;
+проверки счётчиков классов (category_count, product_count);
+проверки накопления значений счётчиков при создании нескольких категорий.
+Для изоляции состояния счётчиков между тестами используется фикстура reset_counters с autouse=True.
+
 

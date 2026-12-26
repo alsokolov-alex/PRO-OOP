@@ -52,10 +52,7 @@ coverage.xml
 .pytest_cache/
 cover/
 logs
-tests/logs
-src/logs
-.idea
-
+/logs
 # Translations
 *.mo
 *.pot
