@@ -124,9 +124,7 @@ class Category:
         Товаром может быть только объект Product или его наследник.
         """
         if not isinstance(product, Product):
-            raise TypeError(
-                "Добавлять можно только объекты класса Product и его наследников"
-            )
+            raise TypeError("Добавлять можно только объекты класса Product и его наследников")
         self.__products.append(product)
         Category.product_count += 1
 
