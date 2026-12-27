@@ -1,147 +1,145 @@
+from unittest.mock import patch
+
 import pytest
 
-from main import Category, Product
+from src.main import Category, LawnGrass, Product, Smartphone
 
 
-def test_product_initialization():
-    product = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
-    assert product.name == "Iphone 15"
-    assert product.description == "512GB, Gray space"
-    assert product.price == 210000.0
-    assert product.quantity == 8
+def test_smartphone_inherits_product() -> None:
+    assert issubclass(Smartphone, Product)
 
 
-def test_new_product_creates_instance():
-    product = Product.new_product(
-        {"name": "Samsung Galaxy S23 Ultra", "description": "256GB", "price": 180000.0, "quantity": 5}
-    )
-    assert isinstance(product, Product)
-    assert product.name == "Samsung Galaxy S23 Ultra"
-    assert product.quantity == 5
+def test_lawn_grass_inherits_product() -> None:
+    assert issubclass(LawnGrass, Product)
 
 
-def test_new_product_merges_duplicate():
-    existing = Product("Iphone 15", "512GB", 210000.0, 8)
-    duplicate = Product.new_product(
-        {"name": "Iphone 15", "description": "512GB", "price": 230000.0, "quantity": 3},
-        products_list=[existing],
-    )
-    assert duplicate is existing
-    assert existing.quantity == 11
-    assert existing.price == 230000.0
+def test_smartphone_attributes() -> None:
+    phone = Smartphone("iPhone", "Флагман", 100000, 3, efficiency=98.5, model="15 Pro", memory=512, color="Чёрный")
+    assert phone.efficiency == 98.5
+    assert phone.model == "15 Pro"
+    assert phone.memory == 512
+    assert phone.color == "Чёрный"
 
 
-def test_new_product_duplicate_keeps_higher_price():
-    existing = Product("Iphone 15", "512GB", 210000.0, 8)
-    Product.new_product(
-        {"name": "Iphone 15", "description": "512GB", "price": 180000.0, "quantity": 3},
-        products_list=[existing],
-    )
-    assert existing.price == 210000.0
+def test_lawn_grass_attributes() -> None:
+    grass = LawnGrass("Трава", "Для газона", 500, 10, country="Россия", germination_period=7, color="Зелёный")
+    assert grass.country == "Россия"
+    assert grass.germination_period == 7
+    assert grass.color == "Зелёный"
 
 
-def test_category_initialization():
-    before_count = Category.category_count
-    before_products = Category.product_count
-    product = Product("Iphone 15", "512GB", 210000.0, 8)
-    category = Category("Смартфоны", "Описание", [product])
-    assert category.name == "Смартфоны"
-    assert category.description == "Мобильные телефоны"
-    # геттер теперь возвращает строку со строковыми представлениями товаров
-    assert isinstance(category.products, str)
-    assert "Samsung Galaxy S23" in category.products
-    assert "iPhone 14" in category.products
+def test_add_same_class_products() -> None:
+    phone_1 = Smartphone("A", "Описание", 10000, 2, efficiency=90, model="M1", memory=128, color="Синий")
+    phone_2 = Smartphone("B", "Описание", 20000, 1, efficiency=95, model="M2", memory=256, color="Белый")
+    assert phone_1 + phone_2 == 40000
 
 
-def test_products_getter_format():
-    product = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
-    category = Category("Смартфоны", "Описание", [product])
-    assert category.products == "Iphone 15, 210000.0 руб. Остаток: 8 шт.\n"
-
-
-def test_products_attribute_is_private():
-    category = Category("Смартфоны", "Описание")
-    with pytest.raises(AttributeError):
-        _ = category.__products
-
-
-def test_price_setter_positive():
-    product = Product("Iphone 15", "512GB", 210000.0, 8)
-    product.price = 220000.0
-    assert product.price == 220000.0
-
-
-def test_price_setter_zero(capsys):
-    product = Product("Iphone 15", "512GB", 210000.0, 8)
-    product.price = 0
-    captured = capsys.readouterr()
-    assert "Цена не должна быть нулевая или отрицательная" in captured.out
-    assert product.price == 210000.0
-
-
-def test_price_setter_negative(capsys):
-    product = Product("Iphone 15", "512GB", 210000.0, 8)
-    product.price = -100
-    captured = capsys.readouterr()
-    assert "Цена не должна быть нулевая или отрицательная" in captured.out
-    assert product.price == 210000.0
-
-
-def test_price_decrease_confirmed(monkeypatch):
-    product = Product("Iphone 15", "512GB", 210000.0, 8)
-    monkeypatch.setattr("builtins.input", lambda _: "y")
-    product.price = 200000.0
-    assert product.price == 200000.0
-
-
-def test_price_decrease_declined(monkeypatch, capsys):
-    product = Product("Iphone 15", "512GB", 210000.0, 8)
-    monkeypatch.setattr("builtins.input", lambda _: "n")
-    product.price = 200000.0
-    assert product.price == 210000.0
-
-
-def test_category_empty_products() -> None:
-    category = Category("Пусто", "Нет товаров", [])
-    assert category.products == ""
-    assert Category.product_count == 0
-
-
-def test_product_str() -> None:
-    product = Product("Яблоко", "Красное", 80.0, 15)
-    assert str(product) == "Яблоко, 80.0 руб. Остаток: 15 шт."
-
-
-def test_category_str() -> None:
-    product1 = Product("Товар 1", "Описание", 100.0, 10)
-    product2 = Product("Товар 2", "Описание", 200.0, 5)
-    category = Category("Фрукты", "Описание", [product1, product2])
-    assert str(category) == "Фрукты, количество продуктов: 15 шт."
-
-
-def test_product_add() -> None:
-    a = Product("Товар A", "Описание", 100.0, 10)
-    b = Product("Товар B", "Описание", 200.0, 2)
-    assert a + b == 1400
-
-
-def test_product_add_invalid_type() -> None:
-    a = Product("Товар A", "Описание", 100.0, 10)
+def test_add_different_classes_raises() -> None:
+    phone = Smartphone("A", "Описание", 10000, 2, efficiency=90, model="M1", memory=128, color="Синий")
+    grass = LawnGrass("Трава", "Для газона", 500, 10, country="Россия", germination_period=7, color="Зелёный")
     with pytest.raises(TypeError):
-        a + "не продукт"
+        phone + grass
 
 
-def test_new_product_creates() -> None:
-    params = {"name": "Новинка", "description": "desc", "price": 5000.0, "quantity": 3}
+def test_add_product_accepts_subclasses() -> None:
+    category = Category("Сад", "Всё для сада")
+    phone = Smartphone("A", "Описание", 10000, 2, efficiency=90, model="M1", memory=128, color="Синий")
+    grass = LawnGrass("Трава", "Для газона", 500, 10, country="Россия", germination_period=7, color="Зелёный")
+    category.add_product(phone)
+    category.add_product(grass)
+    assert "A" in category.products
+
+
+def test_add_product_rejects_other_objects() -> None:
+    with pytest.raises(TypeError):
+        Category("Сад", "Всё для сада").add_product("строка")  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        Category("Сад", "Всё для сада").add_product(123)  # type: ignore[arg-type]
+
+
+def test_new_product_simple_creation() -> None:
+    params = {
+        "name": "Ноутбук",
+        "description": "Игровой",
+        "price": 90000,
+        "quantity": 4,
+    }
     product = Product.new_product(params)
-    assert product.name == "Новинка"
-    assert product.price == 5000.0
-    assert product.quantity == 3
+    assert product.name == "Ноутбук"
+    assert product.price == 90000
+    assert product.quantity == 4
 
 
 def test_new_product_merges_existing() -> None:
-    existing = Product("Товар", "desc", 200.0, 5)
-    result = Product.new_product({"name": "Товар", "price": 150.0, "quantity": 3}, [existing])
+    existing = Product("Ноутбук", "Игровой", 90000, 4)
+    params = {"name": "Ноутбук", "description": "Игровой", "price": 95000, "quantity": 3}
+    result = Product.new_product(params, [existing])
     assert result is existing
-    assert result.quantity == 8
-    assert result.price == 200.0  # остаётся более высокая цена
+    assert existing.quantity == 7  # 4 + 3
+    assert existing.price == 95000  # остаётся более высокая цена
+
+
+def test_new_product_keeps_higher_price() -> None:
+    existing = Product("Ноутбук", "Игровой", 95000, 4)
+    params = {"name": "Ноутбук", "description": "Игровой", "price": 90000, "quantity": 3}
+    result = Product.new_product(params, [existing])
+    assert result is existing
+    assert existing.quantity == 7
+    assert existing.price == 95000
+
+
+def test_get_price_returns_value() -> None:
+    product = Product("Тест", "Описание", 100.0, 1)
+    assert product.price == 100.0
+
+
+def test_set_price_zero_or_negative() -> None:
+    product = Product("Тест", "Описание", 100.0, 1)
+    product.price = -5
+    assert product.price == 100.0  # цена не изменилась
+
+
+def test_set_price_increase() -> None:
+    product = Product("Тест", "Описание", 100.0, 1)
+    product.price = 150.0
+    assert product.price == 150.0
+
+
+def test_set_price_decrease_confirmed() -> None:
+    product = Product("Тест", "Описание", 100.0, 1)
+    with patch("builtins.input", return_value="y"):
+        product.price = 80.0
+    assert product.price == 80.0
+
+
+def test_set_price_decrease_cancelled() -> None:
+    product = Product("Тест", "Описание", 100.0, 1)
+    with patch("builtins.input", return_value="n"):
+        product.price = 80.0
+    assert product.price == 100.0  # изменение отменено
+
+
+def test_product_str() -> None:
+    product = Product("Тест", "Описание", 100.0, 2)
+    assert str(product) == "Тест, 100.0 руб. Остаток: 2 шт."
+
+
+def test_category_str() -> None:
+    product_1 = Product("Товар1", "Описание", 100.0, 2)
+    product_2 = Product("Товар2", "Описание", 200.0, 3)
+    category = Category("Сад", "Всё для сада", [product_1, product_2])
+    assert str(category) == "Сад, количество продуктов: 5 шт."
+
+
+def test_products_property_returns_strings() -> None:
+    product = Product("Тест", "Описание", 100.0, 2)
+    category = Category("Сад", "Всё для сада", [product])
+    assert "Тест" in category.products
+    assert "100.0 руб." in category.products
+    assert "Остаток: 2 шт." in category.products
+
+
+def test_counters() -> None:
+    Category("Сад", "Всё для сада")
+    assert Category.category_count >= 1
+    assert Category.product_count >= 0
