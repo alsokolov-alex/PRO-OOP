@@ -12,11 +12,12 @@
 - множественное наследование и классы-миксины;
 - использование атрибутов класса для накопления статистики;
 - изоляция тестов и проверка корректности состояний;
-- соблюдение стандартов качества кода (линтеры, форматтеры, покрытие).
+- соблюдение стандартов качества кода (линтеры, форматтеры, покрытие);
+- применение магических методов для удобного взаимодействия с объектами.
 
 ## Функционал
 
-Реализованы следующие сущности:
+### Сущность `Product`
 
 - `BaseProduct` — абстрактный базовый класс продукта (ABC). Объявляет общую
   для каждого товара функциональность: атрибуты `name`, `description`,
@@ -48,9 +49,15 @@
   - атрибуты класса `category_count` и `product_count` автоматически
     обновляются при создании категорий.
 
-## Структура проекта
+### Сущность `Category`
 
-###  PythonProject_OOP/
+- **Атрибуты**: `name` (str), `description` (str), приватный список `__products` (list[Product]).
+- **Атрибуты класса**: `category_count` и `product_count`, автоматически обновляются при создании категорий и добавлении товаров.
+- **Геттер `products`**: возвращает строковое представление всех товаров категории, используя их `__str__`.
+- **Магический метод**:
+  - `__str__`: возвращает строку вида `"Название категории, количество продуктов: X шт."`, где X — суммарное количество всех товаров в категории.
+
+## Структура проекта
 
 ##### ├── pyproject.toml # зависимости и настройки Poetry + pytest
 ##### ├── .gitignore # исключения (venv, cache, coverage, pycache)
@@ -59,6 +66,7 @@
 ##### │ └── main.py # классы Product и Category
 ##### └── tests/
 ##### │ └── test_main.py # тесты на инициализацию и счётчики
+
 
 ## Установка и запуск
 
@@ -72,14 +80,12 @@ poetry install
 
 ### Запуск тестов
 
-poetry run pytest -v
-
 ### Проверка качества кода
 
-poetry run flake8
-poetry run black .
-poetry run isort .
-poetry run mypy .
+- poetry run flake8
+- poetry run black .
+- poetry run isort .
+- poetry run mypy .
 
 ### Покрытие тестами
 
@@ -87,26 +93,4 @@ poetry run pytest --cov=src --cov-report=term-missing --cov-report=html
 
 
 (pythonproject-pro-oop-py3.11) PS F:\PythonProject_PRO_OOP> poetry run pytest --cov=src --cov-report=term-missing --cov-report=html                                                                               
-========================================= test session starts ==========================================
-platform win32 -- Python 3.11.6, pytest-9.2.0, pluggy-1.7.0
-rootdir: F:\PythonProject_PRO_OOP
-configfile: pyproject.toml
-plugins: platformdirs-4.14.10, cov-7.1.0, mock-3.17.0
-collected 23 items                                                                                      
-
-tests\test_main.py .......................                                                        [100%] 
-
-___________________________ coverage: platform win32, python 3.11.6-final-0 ____________________________ 
-
-Name              Stmts   Miss  Cover   Missing
------------------------------------------------
-src\__init__.py       0      0   100%
-src\main.py          88      0   100%
------------------------------------------------
-TOTAL                88      0   100%
-Coverage HTML written to dir htmlcov
-
-### Пример запуска кода
-
-poetry run python src/main.py
 
