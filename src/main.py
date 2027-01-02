@@ -30,7 +30,15 @@ class BaseProduct(ABC):
 
     @abstractmethod
     def __add__(self, other: object) -> float:
-        """Возвращает сумму цен продуктов одного класса."""
+        """Возвращает сумму стоимостей продуктов одного класса."""
+
+
+class ZeroQuantityProductError(Exception):
+    """Исключение: попытка добавить товар с нулевым количеством."""
+
+    def __init__(self, message: str = "Товар с нулевым количеством не может быть добавлен") -> None:
+        self.message = message
+        super().__init__(self.message)
 
 
 class Product(BaseProduct, MixinCreationProduct):
@@ -41,6 +49,8 @@ class Product(BaseProduct, MixinCreationProduct):
     quantity: int
 
     def __init__(self, name: str, description: str, price: float, quantity: int) -> None:
+        if quantity == 0:
+            raise ValueError("Товар с нулевым количеством не может быть добавлен")
         super().__init__(name, description, price, quantity)
         self.name = name
         self.description = description
@@ -146,50 +156,78 @@ class Category:
         Category.product_count += len(self.__products)
 
     def add_product(self, product: Product) -> None:
-        """Добавляет товар в категорию, проверяя тип."""
+        """Добавляет товар в категорию, проверяя тип и количество."""
         if not isinstance(product, Product):
             raise TypeError("Можно добавлять только объекты класса Product и его наследников")
+        if product.quantity == 0:
+            raise ZeroQuantityProductError()
         self.__products.append(product)
 
     @property
     def products(self) -> list[Product]:
         return self.__products
 
+    def middle_price(self) -> float:
+        """Возвращает средний ценник товаров категории."""
+        try:
+            total = sum(product.price for product in self.__products)
+            return total / len(self.__products)
+        except ZeroDivisionError:
+            return 0
+
     def __str__(self) -> str:
         total = sum(product.quantity for product in self.__products)
         return f"{self.name}, количество продуктов: {total} шт."
 
 
-if __name__ == '__main__':
+class Order:
+    """Класс заказа."""
+
+    def __init__(self, product: Product | None, quantity: int) -> None:
+        self.product = None
+        self.quantity = 0
+        try:
+            if quantity == 0:
+                raise ZeroQuantityProductError()
+            self.product = product
+            self.quantity = quantity
+            print("Товар добавлен в заказ")
+        except ZeroQuantityProductError as e:
+            print(f"Ошибка: {e}")
+        finally:
+            print("Обработка добавления товара завершена")
+
+    def __str__(self) -> str:
+        if self.product is None:
+            return "Заказ не сформирован: товар не добавлен"
+        total = self.product.price * self.quantity
+        return f"Заказ: {self.product.name}, количество: {self.quantity} шт., итоговая стоимость: {total} руб."
+
+
+if __name__ == "__main__":
+    try:
+        product_invalid = Product("Бракованный товар", "Неверное количество", 1000.0, 0)
+    except ValueError:
+        print("Возникла ошибка ValueError прерывающая работу программы при попытке добавить продукт с нулевым количеством")
+    else:
+        print("Не возникла ошибка ValueError при попытке добавить продукт с нулевым количеством")
+
     product1 = Product("Samsung Galaxy S23 Ultra", "256GB, Серый цвет, 200MP камера", 180000.0, 5)
     product2 = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
     product3 = Product("Xiaomi Redmi Note 11", "1024GB, Синий", 31000.0, 14)
 
-    print(str(product1))
-    print(str(product2))
-    print(str(product3))
+    category1 = Category("Смартфоны", "Категория смартфонов", [product1, product2, product3])
 
-    category1 = Category(
-        "Смартфоны",
-        "Смартфоны, как средство не только коммуникации, но и получения дополнительных функций" " для удобства жизни",
-        [product1, product2, product3],
-    )
+    print(category1.middle_price())
 
-    print(category1.name == "Смартфоны")
-    print(category1.description)
-    print(len(category1.products))
-    print(category1.category_count)
-    print(category1.product_count)
+    category_empty = Category("Пустая категория", "Категория без продуктов", [])
+    print(category_empty.middle_price())
 
-    product4 = Product('55" QLED 4K', "Фоновая подсветка", 123000.0, 7)
-    category2 = Category(
-        "Телевизоры",
-        "Современный телевизор, который позволяет наслаждаться просмотром," " станет вашим другом и помощником",
-        [product4],
-    )
+    category_ok = Category("Смартфоны", "Категория смартфонов", [])
+    category_ok.add_product(Product("Iphone 15", "512GB, Gray space", 210000.0, 8))
+    print("Товар добавлен в категорию")
 
-    print(category1.products)
-
-    print(product1 + product2)
-    print(product1 + product3)
-    print(product2 + product3)
+    order1 = Order(product1, 3)
+    print(order1)
+    order2 = Order(product1, 0)
+    print(order2)

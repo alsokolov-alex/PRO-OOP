@@ -1,9 +1,11 @@
+"""Тесты модуля src.main."""
+
 from collections.abc import Iterator
 from unittest.mock import patch
 
 import pytest
 
-from src.main import BaseProduct, Category, LawnGrass, Product, Smartphone
+from src.main import BaseProduct, Category, LawnGrass, Order, Product, Smartphone, ZeroQuantityProductError
 
 
 def test_product_initialization():
@@ -27,7 +29,7 @@ def test_new_product_merges_duplicate():
     existing = Product("Iphone 15", "512GB", 210000.0, 8)
     duplicate = Product.new_product(
         {"name": "Iphone 15", "description": "512GB", "price": 230000.0, "quantity": 3},
-        products_list=[existing],
+        products=[existing],
     )
     assert duplicate is existing
     assert existing.quantity == 11
@@ -38,7 +40,7 @@ def test_new_product_duplicate_keeps_higher_price():
     existing = Product("Iphone 15", "512GB", 210000.0, 8)
     Product.new_product(
         {"name": "Iphone 15", "description": "512GB", "price": 180000.0, "quantity": 3},
-        products_list=[existing],
+        products=[existing],
     )
     assert existing.price == 210000.0
 
@@ -49,17 +51,17 @@ def test_category_initialization():
     product = Product("Iphone 15", "512GB", 210000.0, 8)
     category = Category("Смартфоны", "Описание", [product])
     assert category.name == "Смартфоны"
-    assert category.description == "Мобильные телефоны"
-    # геттер теперь возвращает строку со строковыми представлениями товаров
-    assert isinstance(category.products, str)
-    assert "Samsung Galaxy S23" in category.products
-    assert "iPhone 14" in category.products
+    assert category.description == "Описание"
+    assert isinstance(category.products, list)
+    assert category.products == [product]
+    assert Category.category_count == before_count + 1
+    assert Category.product_count == before_products + 1
 
 
-def test_products_getter_format():
+def test_products_getter_returns_list():
     product = Product("Iphone 15", "512GB, Gray space", 210000.0, 8)
     category = Category("Смартфоны", "Описание", [product])
-    assert category.products == "Iphone 15, 210000.0 руб. Остаток: 8 шт.\n"
+    assert category.products == [product]
 
 
 def test_products_attribute_is_private():
@@ -105,9 +107,10 @@ def test_price_decrease_declined(monkeypatch, capsys):
 
 
 def test_category_empty_products() -> None:
+    before_products = Category.product_count
     category = Category("Пусто", "Нет товаров", [])
-    assert category.products == ""
-    assert Category.product_count == 0
+    assert category.products == []
+    assert Category.product_count == before_products
 
 
 def test_base_product_cannot_be_instantiated() -> None:
@@ -225,3 +228,89 @@ def test_category_str() -> None:
     product2 = Product("Тест2", "Описание", 200.0, 3)
     category = Category("Сад", "Всё для сада", [product1, product2])
     assert str(category) == "Сад, количество продуктов: 5 шт."
+
+
+# ---------- Новая функциональность (домашка 17.1) ----------
+
+
+def test_product_zero_quantity_raises_valueerror() -> None:
+    with pytest.raises(ValueError):
+        Product("Бракованный товар", "Неверное количество", 1000.0, 0)  # type: ignore[arg-type]
+
+
+def test_product_zero_quantity_message() -> None:
+    with pytest.raises(ValueError, match="Товар с нулевым количеством не может быть добавлен"):
+        Product("Бракованный товар", "Неверное количество", 1000.0, 0)  # type: ignore[arg-type]
+
+
+def test_product_zero_quantity_no_mixin_print(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(ValueError):
+        Product("Бракованный товар", "Неверное количество", 1000.0, 0)  # type: ignore[arg-type]
+    captured = capsys.readouterr()
+    assert "Бракованный товар" not in captured.out
+
+
+def test_middle_price() -> None:
+    p1 = Product("Товар 1", "Описание", 100.0, 5)
+    p2 = Product("Товар 2", "Описание", 300.0, 2)
+    category = Category("Тест", "Категория", [p1, p2])
+    assert category.middle_price() == 200.0
+
+
+def test_middle_price_empty_category_returns_zero() -> None:
+    category = Category("Пустая", "Категория без товаров", [])
+    assert category.middle_price() == 0
+
+
+def test_middle_price_single_product() -> None:
+    product = Product("Один", "Описание", 250.0, 1)
+    category = Category("Тест", "Категория", [product])
+    assert category.middle_price() == 250.0
+
+
+def test_zero_quantity_custom_exception_raised() -> None:
+    with pytest.raises(ZeroQuantityProductError, match="Товар с нулевым количеством не может быть добавлен"):
+        raise ZeroQuantityProductError()
+
+
+def test_add_product_rejects_zero_quantity(capsys: pytest.CaptureFixture[str]) -> None:
+    category = Category("Тест", "Категория")
+    product = Product("Товар", "Описание", 100.0, 1)
+    product.quantity = 0
+    with pytest.raises(ZeroQuantityProductError):
+        category.add_product(product)
+    captured = capsys.readouterr()
+    assert "Товар с нулевым количеством не может быть добавлен" in captured.out
+    assert "Обработка добавления товара завершена" in captured.out
+    assert len(category.products) == 0
+
+
+def test_add_product_success_messages(capsys: pytest.CaptureFixture[str]) -> None:
+    category = Category("Тест", "Категория")
+    product = Product("Товар", "Описание", 100.0, 3)
+    category.add_product(product)
+    captured = capsys.readouterr()
+    assert "Товар добавлен в категорию" in captured.out
+    assert "Обработка добавления товара завершена" in captured.out
+    assert category.products == [product]
+
+
+def test_order_success(capsys: pytest.CaptureFixture[str]) -> None:
+    product = Product("Товар", "Описание", 100.0, 5)
+    order = Order(product, 2)
+    captured = capsys.readouterr()
+    assert "Товар добавлен в заказ" in captured.out
+    assert "Обработка добавления товара завершена" in captured.out
+    assert order.quantity == 2
+    assert str(order) == "Заказ: Товар, количество: 2 шт., стоимость: 200.0 руб."
+
+
+def test_order_zero_quantity(capsys: pytest.CaptureFixture[str]) -> None:
+    product = Product("Товар", "Описание", 100.0, 5)
+    order = Order(product, 0)
+    captured = capsys.readouterr()
+    assert "Товар с нулевым количеством не может быть добавлен" in captured.out
+    assert "Обработка добавления товара завершена" in captured.out
+    assert order.product is None
+    assert order.quantity == 0
+    assert str(order) == "Заказ не сформирован: товар не добавлен"
